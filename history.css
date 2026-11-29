@@ -1,0 +1,64 @@
+/* Style only Jumbo labels and a subtle inset separator on labeled chat links. */
+.main-sidebar .sidebar-content .link-name > .jumbo-model {
+  display: table;
+  box-sizing: border-box;
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #39453e;
+  background: #e7ebe8;
+  border-radius: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin: 0 0 2px;
+  padding: 2px 6px;
+}
+.main-sidebar .sidebar-content .link-name > .jumbo-model[data-hue] {
+  color: hsl(var(--jumbo-hue) 58% 25%);
+  background: hsl(var(--jumbo-hue) 45% 90%);
+}
+.main-sidebar .sidebar-content a.link:has(.link-name > .jumbo-model) {
+  border-bottom: 1px solid rgba(128, 128, 128, .24);
+}
+.main-sidebar .sidebar-content a.link.jumbo-group-hidden {display:none !important;}
+/* One quiet, always-visible native dropdown; no changes to host layout. */
+.main-sidebar .jumbo-group-controls {
+  box-sizing: border-box;
+  flex: none;
+  min-width: 0;
+  margin: 3px 10px 5px;
+  color: inherit;
+  font-family: inherit;
+}
+.main-sidebar .jumbo-group-controls .jumbo-filter {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 3px 7px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.main-sidebar .jumbo-filter option {
+  background: var(--bs-body-bg, Canvas);
+  color: var(--bs-body-color, CanvasText);
+}
+.main-sidebar .jumbo-filter:hover {
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.main-sidebar .jumbo-filter-active .jumbo-filter {
+  border-color: #659b7b;
+  background: color-mix(in srgb, #659b7b 8%, transparent);
+}
+.main-sidebar .jumbo-filter:focus-visible {
+  outline: 2px solid #45966c;
+  outline-offset: 2px;
+}

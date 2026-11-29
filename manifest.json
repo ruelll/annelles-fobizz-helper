@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Assistentenfilter",
+  "version": "2.0.4",
+  "description": "Assistentennamen und Filter f\u00fcr den Fobizz-Chatverlauf.",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    },
+    "default_title": "Assistentenfilter"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://app.fobizz.com/*"
+      ],
+      "js": [
+        "api.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://app.fobizz.com/*"
+      ],
+      "js": [
+        "history.js",
+        "grouping.js"
+      ],
+      "css": [
+        "history.css"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
