@@ -12,7 +12,7 @@
  function scope(){const p=project();if(p!==context){context=p;generation++;records.clear();names.clear();}return generation;}
  function route(url){try{const u=new URL(url,location.href);if(u.origin===location.origin&&[base+'conversations',base+'assistants'].includes(u.pathname))return u.pathname.split('/').pop();}catch{}return '';}
  function send(){if(enabled)window.dispatchEvent(new CustomEvent('jumbo-api-data',{detail:JSON.stringify({chats:[...records.values()],assistants:[...names.values()]})}));}
- function accept(kind,data){if(!Array.isArray(data?.collection))return;for(const item of data.collection){if(!uuid.test(item?.id||''))continue;if(kind==='conversations'){records.set(item.id,{id:item.id,assistantId:uuid.test(item.aiAssistantId||'')?item.aiAssistantId:'',model:text(item.model||item.llModel)});}else if(text(item.name)){names.set(item.id,{id:item.id,name:text(item.name),model:text(item.model)});}}send();}
+ function accept(kind,data){if(!Array.isArray(data?.collection))return;for(const item of data.collection){if(!uuid.test(item?.id||''))continue;if(kind==='conversations'){records.set(item.id,{id:item.id,assistantId:uuid.test(item.aiAssistantId||'')?item.aiAssistantId:'',model:text(item.model||item.llModel),updatedAt:typeof item.updatedAt==='string'&&Number.isFinite(Date.parse(item.updatedAt))?item.updatedAt:''});}else if(text(item.name)){names.set(item.id,{id:item.id,name:text(item.name),model:text(item.model)});}}send();}
  function headers(h){try{const v=new Headers(h);const p=v.get('x-current-project-id');const old=clientId, oldGeneration=generation;if(p&&uuid.test(p)){observedProject=p;scope();}clientId=v.get('x-client-id')||clientId;if(enabled&&(old!==clientId||oldGeneration!==generation))restart();}catch{}}
  window.fetch=function(input,init){const kind=route(typeof input==='string'||input instanceof URL?input:input?.url);const method=init?.method||input?.method||'GET';if(kind&&method.toUpperCase()==='GET'){headers(init?.headers||input?.headers);const g=scope();const promise=originalFetch.apply(this,arguments);promise.then(r=>{if(r.ok)r.clone().json().then(d=>{if(g===scope())accept(kind,d);}).catch(()=>{});}).catch(()=>{});return promise;}return originalFetch.apply(this,arguments);};
  const open=XMLHttpRequest.prototype.open, set=XMLHttpRequest.prototype.setRequestHeader, sendX=XMLHttpRequest.prototype.send;const info=new WeakMap();
@@ -25,19 +25,20 @@
   busy=true;const g=scope();let success=true;
   try{
    for(const kind of ['assistants','conversations']){
-    const start=kind==='assistants'?1:0,limit=kind==='assistants'?10:16;
+    let page=kind==='assistants'?1:0;const limit=kind==='assistants'?10:16;
     for(let i=0;i<100&&enabled&&g===scope();i++){
      const h={accept:'application/json'};
      if(context)h['x-current-project-id']=context;
      if(clientId)h['x-client-id']=clientId;
      try{
-      const r=await originalFetch.call(window,base+kind+'?page='+(start+i)+'&limit='+limit+'&query=',{headers:h,credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(15000)});
+      const r=await originalFetch.call(window,base+kind+'?page='+page+'&limit='+limit+'&query=',{headers:h,credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(15000)});
       if(!r.ok)throw new Error('HTTP '+r.status);
       const d=await r.json();
       if(!enabled||g!==scope())break;
       if(!Array.isArray(d.collection))throw new Error('Invalid collection');
       accept(kind,d);
       if(!d.collection.length||(Number.isFinite(Number(d.totalPages))?i+1>=Number(d.totalPages):d.collection.length<limit))break;
+      const next=Number(d.nextPage);page=Number.isInteger(next)&&next>page?next:page+1;
      }catch{success=false;break;}
     }
    }

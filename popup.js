@@ -1,3 +1,4 @@
+document.getElementById('version').textContent = `Version ${chrome.runtime.getManifest().version}`;
 const toggle = document.getElementById('toggle');
 let enabled = false;
 function render(){
@@ -42,3 +43,7 @@ function filterSummary(){document.getElementById('filter-summary').textContent=f
 async function loadFilter(){const p=await chrome.storage.local.get({jumboFilter:'all'});try{const [tab]=await chrome.tabs.query({active:true,currentWindow:true});const response=await chrome.tabs.sendMessage(tab.id,{type:'jumbo-filter-options'});filterSelect.replaceChildren(new Option('Alle Assistenten','all'),...(response.options||[]).map(o=>new Option(o.name,o.key)));filterHint.textContent='Gilt für die geladenen Chats.';}catch{filterHint.textContent='Fobizz öffnen und neu laden.';}if(![...filterSelect.options].some(o=>o.value===p.jumboFilter))filterSelect.add(new Option('Aktueller Filter',p.jumboFilter));filterSelect.value=p.jumboFilter;filterSummary();}
 filterSelect.addEventListener('change',()=>{chrome.storage.local.set({jumboFilter:filterSelect.value});filterSummary();});loadFilter();
 document.querySelector('.jumbo-popup-filter').addEventListener('toggle',e=>{if(e.target.open)loadFilter();});
+
+const hideDeleted=document.getElementById('hide-deleted');
+chrome.storage.local.get({hideDeleted:true}).then(d=>{hideDeleted.checked=d.hideDeleted!==false;hideDeleted.disabled=false;});
+hideDeleted.addEventListener('change',async()=>{try{await chrome.storage.local.set({hideDeleted:hideDeleted.checked});}catch{hideDeleted.checked=!hideDeleted.checked;}});

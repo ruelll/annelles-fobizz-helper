@@ -1,4 +1,4 @@
-Assistentenfilter 2.0.4
+Assistentenfilter 2.1.4
 
 Installation: ZIP entpacken, chrome://extensions öffnen, Entwicklermodus aktivieren und den Ordner Assistentenfilter über „Entpackte Erweiterung laden“ auswählen. Fobizz neu laden. Zum Aktualisieren einer bestehenden Installation die Dateien im bisherigen Ordner ersetzen und die Erweiterung neu laden.
 
@@ -9,3 +9,17 @@ Die Erweiterung verwendet ausschließlich die Fobizz-Listen-API im angemeldeten 
 Bei neuen Installationen ist der Filter standardmäßig aktiviert. Eine gespeicherte Einstellung bleibt erhalten. Das kleine Aktualisierungssymbol im Popup fordert eine manuelle Aktualisierung an.
 
 Automatischer Start mit Wiederholungsversuchen bei fehlgeschlagenen API-Abfragen.
+
+Version 2.1.0: Assistentenlabels auch in der allgemeinen Verlaufstabelle.
+Assistentennamen werden anhand eindeutiger IDs aus vorhandenen Assistentenzeilen
+oder verfügbaren API-Daten zugeordnet. Nicht zuordenbare Chats bleiben unverändert.
+Gelöschte Inhalte werden standardmäßig ausgeblendet (Popup-Option).
+Es werden keine Einträge auf dem Server gelöscht. Der Hauptschalter deaktiviert auch diese Funktionen.
+
+2.1.1: Dezentere Checkbox im Popup; Assistentenlabels stehen oberhalb des Eintragstitels.
+
+Die Popup-Kopfzeile zeigt die aktuelle Version aus dem Manifest an.
+
+2.1.3: Dezente Zeitangabe der letzten Aktualisierung (updatedAt) oberhalb des Chattitels, in lokaler Zeitzone. Keine Angabe bei fehlenden API-Daten. Die Aktualisierung kann auch andere Änderungen als neue Nachrichten umfassen.
+
+2.1.4: Relative Zeitangaben (Gerade eben, vor Minuten/Stunden/Tagen), rechts ausgerichtet. Automatische Anzeigeaktualisierung alle 15 Sekunden im sichtbaren Tab, ohne zusätzliche API-Abfragen.
