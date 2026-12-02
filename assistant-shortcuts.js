@@ -46,13 +46,14 @@
     remove();
     const panel = document.createElement('label');
     panel.className = 'sidebar-link jumbo-assistant-shortcuts';
+    panel.title = 'Vom Addon hinzugefügt';
     const icon = anchor.querySelector('.sidebar-link__icon')?.cloneNode(true);
     if (icon) {
       icon.setAttribute('aria-hidden', 'true');
       panel.append(icon);
     }
     const select = document.createElement('select');
-    select.setAttribute('aria-label', 'Assistenten öffnen');
+    select.setAttribute('aria-label', 'Addon: Assistenten öffnen');
     select.append(new Option('Assistenten öffnen', ''));
     entries.forEach(({ name }, index) => select.append(new Option(name, String(index))));
     select.addEventListener('change', () => {

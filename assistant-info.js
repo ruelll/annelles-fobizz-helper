@@ -62,6 +62,7 @@
     body.className = 'jumbo-assistant-info-body';
     body.setAttribute('aria-live', 'polite');
     const summary = element('summary');
+    summary.title = 'Vom Addon hinzugefügt';
     panel.append(summary, body);
     const state = { id, route, panel, body, summary };
     current = state;

@@ -76,6 +76,13 @@
   display:flex !important; flex-direction:column !important; align-items:flex-start !important;
   min-width:0; gap:2px;
 }
+.table-container .name-cell__stack:has(> .jumbo-chat-meta) > .name-cell__text {
+  align-self: stretch;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .table-container .name-cell__stack > .jumbo-chat-meta > .jumbo-activity-label {
   display:block; order:-1; flex:none; width:fit-content; white-space:normal;
 }
@@ -151,4 +158,20 @@
 
 .jumbo-assistant-info-body :last-child {
   margin-block-end: 0;
+}
+
+.main-sidebar .jumbo-group-controls .jumbo-filter,
+.main-sidebar .jumbo-assistant-shortcuts,
+.jumbo-assistant-info > summary,
+.jumbo-chat-meta > :is(.jumbo-model, .jumbo-activity-label) {
+  border-inline-start: 2px solid #87ad92;
+}
+
+.jumbo-assistant-info > summary {
+  padding-inline-start: 6px;
+}
+
+.jumbo-chat-meta > .jumbo-updated {
+  text-decoration: underline dotted #659b7b;
+  text-underline-offset: 2px;
 }

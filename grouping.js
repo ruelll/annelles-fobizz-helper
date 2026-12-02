@@ -10,8 +10,8 @@
  function setFilter(v){filter=v;chrome.storage.local.set({jumboFilter:v});render();}
  function clean(root){root.querySelectorAll('.jumbo-group-hidden,.jumbo-section-hidden').forEach(x=>x.classList.remove('jumbo-group-hidden','jumbo-section-hidden'));if(root.previousElementSibling?.classList.contains('jumbo-group-controls'))root.previousElementSibling.remove();}
  function create(root){
- const controls=document.createElement('div');controls.className='jumbo-group-controls';
- const select=document.createElement('select');select.className='jumbo-filter';select.setAttribute('aria-label','Chats nach Assistent filtern');
+ const controls=document.createElement('div');controls.className='jumbo-group-controls';controls.title='Vom Addon hinzugefügt';
+ const select=document.createElement('select');select.className='jumbo-filter';select.setAttribute('aria-label','Addon: Chats nach Assistent filtern');
  select.addEventListener('change',()=>setFilter(select.value));
  controls.append(select);root.before(controls);return controls;
  }
@@ -22,7 +22,7 @@
  const controls=root.previousElementSibling?.classList.contains('jumbo-group-controls')?root.previousElementSibling:create(root);
  const select=controls.querySelector('select');const opts=[['all','Alle Assistenten'],...keys.map(k=>[k,`${labelFor(k)} (${counts.get(k)})`])];if(filter!=='all'&&!counts.has(filter))opts.push([filter,`${labelFor(filter)} (0)`]);const sig=JSON.stringify(opts);if(select.dataset.options!==sig){select.replaceChildren(...opts.map(([v,t])=>new Option(t,v)));select.dataset.options=sig;}select.value=filter;
  controls.classList.toggle('jumbo-filter-active',filter!=='all');
- select.title=select.selectedOptions[0]?.textContent||'Alle Assistenten';
+ select.title='Vom Addon hinzugefügt · '+(select.selectedOptions[0]?.textContent||'Alle Assistenten');
  for(const a of rows)a.classList.toggle('jumbo-group-hidden',filter!=='all'&&keyFor(a)!==filter);
  }}finally{if(enabled)observer.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['href']});}}
  const observer=new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('.jumbo-group-controls')))schedule();});
