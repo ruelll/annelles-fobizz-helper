@@ -1,6 +1,6 @@
 (() => {
   const chatPath = /^\/ai\/chats\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/?$/i;
-  const assistantPath = /^\/ai\/chats\/assistants\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
+  const assistantPath = /^\/ai\/chats\/assistants\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/?$/i;
   const toolLabels = {
     fobizz_tools: 'fobizz-Tools',
     search: 'Suche',
@@ -60,6 +60,7 @@
     panel.className = 'jumbo-assistant-info';
     const body = element('div');
     body.className = 'jumbo-assistant-info-body';
+    body.setAttribute('aria-live', 'polite');
     const summary = element('summary');
     panel.append(summary, body);
     const state = { id, route, panel, body, summary };
@@ -95,6 +96,7 @@
   }
 
   function unavailable(state) {
+    clearTimeout(state.timeout);
     state.key = undefined;
     state.body.replaceChildren(element('p', 'Assistenteninformationen sind derzeit nicht verfügbar.'));
   }
@@ -104,12 +106,12 @@
       const { id, key, details } = JSON.parse(event.detail);
       sync();
       if (!current || current.id !== id || current.key !== key) return;
-      clearTimeout(current.timeout);
       if (!details) {
         unavailable(current);
         return;
       }
       render(current.body, details);
+      clearTimeout(current.timeout);
       current.name = details.name;
       updateSummary(current);
       current.loaded = true;
@@ -138,7 +140,10 @@
   function toggle(value) {
     enabled = value === true;
     observer.disconnect();
-    if (enabled) observer.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+    if (enabled) {
+      observer.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+      window.dispatchEvent(new Event('jumbo-api-snapshot'));
+    }
     else {
       chats.clear();
       names.clear();

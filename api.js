@@ -9,18 +9,18 @@
  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
  const text=v=>typeof v==='string'?v.trim().slice(0,180):'';
  function project(){return new URL(location.href).searchParams.get('projectId')||observedProject||'';}
- function scope(){const p=project();if(p!==context){context=p;generation++;records.clear();names.clear();}return generation;}
+ function scope(){const p=project();if(p!==context){context=p;generation++;records.clear();names.clear();send();}return generation;}
  function route(url){try{const u=new URL(url,location.href);if(u.origin===location.origin&&[base+'conversations',base+'assistants'].includes(u.pathname))return u.pathname.split('/').pop();}catch{}return '';}
  function send(){if(enabled)window.dispatchEvent(new CustomEvent('jumbo-api-data',{detail:JSON.stringify({chats:[...records.values()],assistants:[...names.values()]})}));}
  function accept(kind,data){if(!Array.isArray(data?.collection))return;for(const item of data.collection){if(!uuid.test(item?.id||''))continue;if(kind==='conversations'){records.set(item.id,{id:item.id,assistantId:uuid.test(item.aiAssistantId||'')?item.aiAssistantId:'',model:text(item.model||item.llModel),updatedAt:typeof item.updatedAt==='string'&&Number.isFinite(Date.parse(item.updatedAt))?item.updatedAt:''});}else if(text(item.name)){names.set(item.id,{id:item.id,name:text(item.name),model:text(item.model)});}}send();}
  function headers(h){try{const v=new Headers(h);const p=v.get('x-current-project-id');const old=clientId, oldGeneration=generation;if(p&&uuid.test(p)){observedProject=p;scope();}clientId=v.get('x-client-id')||clientId;if(enabled&&(old!==clientId||oldGeneration!==generation))restart();}catch{}}
- window.fetch=function(input,init){const kind=route(typeof input==='string'||input instanceof URL?input:input?.url);const method=init?.method||input?.method||'GET';if(kind&&method.toUpperCase()==='GET'){headers(init?.headers||input?.headers);const g=scope();const promise=originalFetch.apply(this,arguments);promise.then(r=>{if(r.ok)r.clone().json().then(d=>{if(g===scope())accept(kind,d);}).catch(()=>{});}).catch(()=>{});return promise;}return originalFetch.apply(this,arguments);};
+ window.fetch=function(input,init){const kind=route(typeof input==='string'||input instanceof URL?input:input?.url);const method=init?.method||input?.method||'GET';if(kind&&String(method).toUpperCase()==='GET'){headers(init?.headers||input?.headers);const g=scope();const promise=originalFetch.apply(this,arguments);if(enabled)promise.then(r=>{if(r.ok&&enabled&&g===scope())r.clone().json().then(d=>{if(enabled&&g===scope())accept(kind,d);}).catch(()=>{});}).catch(()=>{});return promise;}return originalFetch.apply(this,arguments);};
  const open=XMLHttpRequest.prototype.open, set=XMLHttpRequest.prototype.setRequestHeader, sendX=XMLHttpRequest.prototype.send;const info=new WeakMap();
  XMLHttpRequest.prototype.open=function(method,url){info.set(this,{kind:method.toUpperCase()==='GET'?route(url):'',headers:{}});return open.apply(this,arguments);};
  XMLHttpRequest.prototype.setRequestHeader=function(k,v){const x=info.get(this);if(x?.kind)x.headers[k]=v;return set.apply(this,arguments);};
- XMLHttpRequest.prototype.send=function(){const x=info.get(this);if(x?.kind){headers(x.headers);const g=scope();this.addEventListener('load',()=>{if(g!==scope()||this.status<200||this.status>=300)return;try{accept(x.kind,this.responseType==='json'?this.response:JSON.parse(this.responseText));}catch{}},{once:true});}return sendX.apply(this,arguments);};
+ XMLHttpRequest.prototype.send=function(){const x=info.get(this);if(x?.kind){headers(x.headers);const g=scope();if(enabled)this.addEventListener('load',()=>{if(!enabled||g!==scope()||this.status<200||this.status>=300)return;try{accept(x.kind,this.responseType==='json'?this.response:JSON.parse(this.responseText));}catch{}},{once:true});}return sendX.apply(this,arguments);};
  async function refresh(){
-  if(!enabled||!location.pathname.startsWith('/ai/chats'))return;
+  if(!enabled||!/^\/ai\/chats(?:\/|$)/.test(location.pathname))return;
   if(busy){pending=true;return;}
   busy=true;const g=scope();let success=true;
   try{
@@ -61,8 +61,9 @@
   const {id,key}=request||{};
   if(!enabled||typeof id!=='string'||!uuid.test(id)||typeof key!=='number')return;
   const g=scope();
-  const chatId=location.pathname.match(/^\/ai\/chats\/([^/]+)\/?$/)?.[1];
-  const link=document.querySelector('.chat-conversation-layout .tools-navbar__actions a[href="/ai/chats/assistants/'+id+'"]');
+  const pathname=location.pathname;
+  const chatId=pathname.match(/^\/ai\/chats\/([^/]+)\/?$/)?.[1];
+  const link=document.querySelector('.chat-conversation-layout .tools-navbar__actions a[href="/ai/chats/assistants/'+id+'"], .chat-conversation-layout .tools-navbar__actions a[href="/ai/chats/assistants/'+id+'/"]');
   if(!chatId||!uuid.test(chatId)||(!link&&records.get(chatId)?.assistantId!==id))return;
   const h={accept:'application/json'};
   if(context)h['x-current-project-id']=context;
@@ -83,8 +84,9 @@
     };
    }
   }catch{}
-  if(enabled&&g===scope())window.dispatchEvent(new CustomEvent('jumbo-assistant-info-result',{detail:JSON.stringify({id,key,details})}));
+  if(enabled&&g===scope()&&pathname===location.pathname)window.dispatchEvent(new CustomEvent('jumbo-assistant-info-result',{detail:JSON.stringify({id,key,details})}));
  });
+ window.addEventListener('jumbo-api-snapshot',send);
  window.addEventListener('jumbo-api-probe',()=>window.dispatchEvent(new Event('jumbo-api-ready')));
  window.dispatchEvent(new Event('jumbo-api-ready'));
  document.addEventListener('DOMContentLoaded',()=>{if(enabled)restart();},{once:true});

@@ -22,19 +22,23 @@
     }
 
     const nativeLinks = [...group.querySelectorAll(':scope > a.sidebar-link:has(.assistant-avatar-wrapper)')];
-    const nativeByName = new Map(nativeLinks.map(link => [
-      link.querySelector('.sidebar-link__name')?.textContent.trim(), link
-    ]));
+    const nativeEntries = nativeLinks.map(native => ({
+      name: native.querySelector('.sidebar-link__name')?.textContent.trim(),
+      native
+    })).filter(entry => entry.name);
+    const sameName = (entries, name) => entries.filter(entry => entry.name === name);
     const entries = assistants.map(assistant => ({
       ...assistant,
-      native: nativeByName.get(assistant.name)
+      native: sameName(assistants, assistant.name).length === 1 &&
+        sameName(nativeEntries, assistant.name).length === 1
+        ? nativeEntries.find(entry => entry.name === assistant.name).native : undefined
     }));
-    for (const [name, link] of nativeByName) {
-      if (name && !assistants.some(assistant => assistant.name === name)) entries.push({ name, native: link });
+    for (const entry of nativeEntries) {
+      if (!entries.some(assistant => assistant.native === entry.native)) entries.push(entry);
     }
     entries.sort((a, b) => collator.compare(a.name, b.name));
     const project = new URLSearchParams(location.search).get('projectId');
-    const signature = JSON.stringify([project, entries.map(({ id, name }) => [id, name])]);
+    const signature = JSON.stringify([project, entries.map(({ id, name, native }) => [id, name, nativeLinks.indexOf(native)])]);
     if (current?.group === group && current.panel.parentNode === group && current.signature === signature &&
         nativeLinks.length === current.nativeLinks.length &&
         nativeLinks.every((link, index) => link === current.nativeLinks[index])) return;
@@ -82,7 +86,8 @@
     if (!enabled) return;
     try {
       assistants = JSON.parse(event.detail).assistants.filter(assistant =>
-        uuid.test(assistant.id) && typeof assistant.name === 'string' && assistant.name.trim());
+        typeof assistant?.id === 'string' && uuid.test(assistant.id) &&
+        typeof assistant.name === 'string' && assistant.name.trim());
       schedule();
     } catch {}
   });
@@ -92,7 +97,7 @@
     observer.disconnect();
     if (enabled) {
       observer.observe(document, { childList: true, subtree: true, characterData: true });
-      window.dispatchEvent(new CustomEvent('jumbo-api-control', { detail: 'on' }));
+      window.dispatchEvent(new Event('jumbo-api-snapshot'));
     } else {
       assistants = [];
     }

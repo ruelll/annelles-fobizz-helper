@@ -35,7 +35,7 @@
  function schedule(){clearTimeout(timer);timer=setTimeout(render,80);}
  const observer=new MutationObserver(schedule);
  observer.observe(document,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['href']});
- window.addEventListener('jumbo-api-data',e=>{try{const d=JSON.parse(e.detail);chats=new Map(d.chats.map(c=>[c.id,c]));names=new Map(d.assistants.map(a=>[a.id,a.name]));schedule();}catch{}});
- chrome.storage.local.get({enabled:true,hideDeleted:true}).then(d=>{enabled=d.enabled===true;hideDeleted=d.hideDeleted!==false;schedule();});
- chrome.storage.onChanged.addListener((c,a)=>{if(a!=='local')return;if(c.enabled){enabled=c.enabled.newValue!==false;if(!enabled){chats.clear();names.clear();}}if(c.hideDeleted)hideDeleted=c.hideDeleted.newValue!==false;schedule();});
+ window.addEventListener('jumbo-api-data',e=>{if(!enabled)return;try{const d=JSON.parse(e.detail);chats=new Map(d.chats.map(c=>[c.id,c]));names=new Map(d.assistants.map(a=>[a.id,a.name]));schedule();}catch{}});
+ chrome.storage.local.get({enabled:true,hideDeleted:true}).then(d=>{enabled=d.enabled===true;hideDeleted=d.hideDeleted!==false;if(enabled)window.dispatchEvent(new Event('jumbo-api-snapshot'));schedule();});
+ chrome.storage.onChanged.addListener((c,a)=>{if(a!=='local')return;if(c.enabled){enabled=c.enabled.newValue===true;if(!enabled){chats.clear();names.clear();}else window.dispatchEvent(new Event('jumbo-api-snapshot'));}if(c.hideDeleted)hideDeleted=c.hideDeleted.newValue!==false;schedule();});
 })();

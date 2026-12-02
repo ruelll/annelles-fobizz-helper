@@ -4,7 +4,9 @@ Installation: ZIP entpacken, chrome://extensions öffnen, Entwicklermodus aktivi
 
 Funktionen: farbige Assistentenlabels, dezente Trennlinien und kompakter, dauerhaft sichtbarer Filter in der Seitenleiste. Die ursprüngliche Reihenfolge, Menüs und Gestaltung bleiben erhalten. Der Filter gilt für die in der Seitenleiste geladenen Chats. Unbekannte Assistenten und normale KI-Chats werden nicht als bestimmtes Modell ausgegeben.
 
-Die Erweiterung verwendet ausschließlich die Fobizz-Listen-API im angemeldeten Browser. Keine externen Dienste, keine fest eingebauten Zugangsdaten. Einstellungen werden lokal gespeichert.
+Die Erweiterung verwendet die interne fobizz-API im angemeldeten Browser und speichert Einstellungen lokal. Die Erweiterung sendet keine Daten an externe Dienste.
+
+„Über [Assistentenname]“ zeigt im geöffneten Chat die verfügbaren Assistentendetails, darunter Beschreibung, hinterlegte Wissensdateien und aktivierte Werkzeuge. Die Anzeige hängt von den Berechtigungen des angemeldeten Kontos ab. „Assistenten öffnen“ fasst die verfügbaren Assistenten oberhalb des Chatverlaufs in einer Zeile zusammen.
 
 Bei neuen Installationen ist der Filter standardmäßig aktiviert. Eine gespeicherte Einstellung bleibt erhalten. Das kleine Aktualisierungssymbol im Popup fordert eine manuelle Aktualisierung an.
 

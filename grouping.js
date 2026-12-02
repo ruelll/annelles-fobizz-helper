@@ -26,8 +26,8 @@
  for(const a of rows)a.classList.toggle('jumbo-group-hidden',filter!=='all'&&keyFor(a)!==filter);
  }}finally{if(enabled)observer.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['href']});}}
  const observer=new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('.jumbo-group-controls')))schedule();});
- window.addEventListener('jumbo-api-data',e=>{try{const d=JSON.parse(e.detail);data=new Map(d.chats.map(x=>[x.id,x]));names=new Map(d.assistants.map(x=>[x.id,x.name]));schedule();}catch{}});
+ window.addEventListener('jumbo-api-data',e=>{if(!enabled)return;try{const d=JSON.parse(e.detail);data=new Map(d.chats.map(x=>[x.id,x]));names=new Map(d.assistants.map(x=>[x.id,x.name]));schedule();}catch{}});
  chrome.runtime.onMessage.addListener((m,s,r)=>{if(m.type==='jumbo-filter-options'){const keys=new Set([...document.querySelectorAll(selector)].flatMap(rowsFor).map(keyFor));r({options:[...keys].map(k=>({key:k,name:labelFor(k)})).sort((a,b)=>a.name.localeCompare(b.name,'de'))});}});
- chrome.storage.local.get({enabled:true,jumboFilter:'all'}).then(d=>{enabled=d.enabled===true;filter=d.jumboFilter||'all';render();});
- chrome.storage.onChanged.addListener((c,a)=>{if(a!=='local')return;if(c.enabled){enabled=c.enabled.newValue===true;if(!enabled){data.clear();names.clear();}}if(c.jumboFilter)filter=c.jumboFilter.newValue||'all';schedule();});
+ chrome.storage.local.get({enabled:true,jumboFilter:'all'}).then(d=>{enabled=d.enabled===true;filter=d.jumboFilter||'all';if(enabled)window.dispatchEvent(new Event('jumbo-api-snapshot'));render();});
+ chrome.storage.onChanged.addListener((c,a)=>{if(a!=='local')return;if(c.enabled){enabled=c.enabled.newValue===true;if(!enabled){data.clear();names.clear();}else window.dispatchEvent(new Event('jumbo-api-snapshot'));}if(c.jumboFilter)filter=c.jumboFilter.newValue||'all';schedule();});
 })();
