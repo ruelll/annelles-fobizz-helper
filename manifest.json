@@ -41,7 +41,9 @@
         "timestamps.js",
         "history.js",
         "grouping.js",
-        "activity.js"
+        "activity.js",
+        "assistant-info.js",
+        "assistant-shortcuts.js"
       ],
       "css": [
         "history.css"

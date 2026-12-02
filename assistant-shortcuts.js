@@ -1,0 +1,105 @@
+(() => {
+  const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  const collator = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
+  let enabled = false;
+  let assistants = [];
+  let current;
+  let frame;
+
+  function remove() {
+    if (!current) return;
+    current.group.classList.remove('jumbo-shortcuts-active');
+    current.panel.remove();
+    current = undefined;
+  }
+
+  function sync() {
+    const anchor = enabled && document.querySelector('.main-sidebar [data-testid="link_my-assistants"]');
+    const group = anchor?.parentElement;
+    if (!group || !assistants.length) {
+      remove();
+      return;
+    }
+
+    const nativeLinks = [...group.querySelectorAll(':scope > a.sidebar-link:has(.assistant-avatar-wrapper)')];
+    const nativeByName = new Map(nativeLinks.map(link => [
+      link.querySelector('.sidebar-link__name')?.textContent.trim(), link
+    ]));
+    const entries = assistants.map(assistant => ({
+      ...assistant,
+      native: nativeByName.get(assistant.name)
+    }));
+    for (const [name, link] of nativeByName) {
+      if (name && !assistants.some(assistant => assistant.name === name)) entries.push({ name, native: link });
+    }
+    entries.sort((a, b) => collator.compare(a.name, b.name));
+    const project = new URLSearchParams(location.search).get('projectId');
+    const signature = JSON.stringify([project, entries.map(({ id, name }) => [id, name])]);
+    if (current?.group === group && current.panel.parentNode === group && current.signature === signature &&
+        nativeLinks.length === current.nativeLinks.length &&
+        nativeLinks.every((link, index) => link === current.nativeLinks[index])) return;
+
+    remove();
+    const panel = document.createElement('label');
+    panel.className = 'sidebar-link jumbo-assistant-shortcuts';
+    const icon = anchor.querySelector('.sidebar-link__icon')?.cloneNode(true);
+    if (icon) {
+      icon.setAttribute('aria-hidden', 'true');
+      panel.append(icon);
+    }
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', 'Assistenten öffnen');
+    select.append(new Option('Assistenten öffnen', ''));
+    entries.forEach(({ name }, index) => select.append(new Option(name, String(index))));
+    select.addEventListener('change', () => {
+      if (select.selectedIndex < 1) return;
+      const { id, native } = entries[select.selectedIndex - 1];
+      select.selectedIndex = 0;
+      if (native?.isConnected) {
+        native.click();
+        return;
+      }
+      if (!id) return;
+      const url = new URL('/ai/chats/assistants/' + id, location.origin);
+      if (project) url.searchParams.set('projectId', project);
+      location.assign(url.href);
+    });
+    panel.append(select);
+    group.classList.add('jumbo-shortcuts-active');
+    anchor.after(panel);
+    current = { group, panel, signature, nativeLinks };
+  }
+
+  function schedule() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = undefined;
+      sync();
+    });
+  }
+
+  window.addEventListener('jumbo-api-data', event => {
+    if (!enabled) return;
+    try {
+      assistants = JSON.parse(event.detail).assistants.filter(assistant =>
+        uuid.test(assistant.id) && typeof assistant.name === 'string' && assistant.name.trim());
+      schedule();
+    } catch {}
+  });
+  const observer = new MutationObserver(schedule);
+  function toggle(value) {
+    enabled = value === true;
+    observer.disconnect();
+    if (enabled) {
+      observer.observe(document, { childList: true, subtree: true, characterData: true });
+      window.dispatchEvent(new CustomEvent('jumbo-api-control', { detail: 'on' }));
+    } else {
+      assistants = [];
+    }
+    sync();
+  }
+  chrome.storage.local.get({ enabled: true }).then(settings => toggle(settings.enabled));
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.enabled) toggle(changes.enabled.newValue);
+  });
+})();

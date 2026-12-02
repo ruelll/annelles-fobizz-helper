@@ -55,6 +55,36 @@
   if(enabled){send();restart();}
   else{clearTimeout(retryTimer);pending=false;generation++;records.clear();names.clear();}
  });
+ window.addEventListener('jumbo-assistant-info-request',async e=>{
+  let request;
+  try{request=JSON.parse(e.detail);}catch{return;}
+  const {id,key}=request||{};
+  if(!enabled||typeof id!=='string'||!uuid.test(id)||typeof key!=='number')return;
+  const g=scope();
+  const chatId=location.pathname.match(/^\/ai\/chats\/([^/]+)\/?$/)?.[1];
+  const link=document.querySelector('.chat-conversation-layout .tools-navbar__actions a[href="/ai/chats/assistants/'+id+'"]');
+  if(!chatId||!uuid.test(chatId)||(!link&&records.get(chatId)?.assistantId!==id))return;
+  const h={accept:'application/json'};
+  if(context)h['x-current-project-id']=context;
+  if(clientId)h['x-client-id']=clientId;
+  let details=null;
+  try{
+   const response=await originalFetch.call(window,base+'assistants/'+id,{headers:h,credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(15000)});
+   if(response.ok){
+    const data=await response.json();
+    const list=value=>Array.isArray(value)?value:[];
+    if(data?.id===id)details={
+     name:text(data.name),
+     description:typeof data.description==='string'?data.description.trim():'',
+     model:text(data.model),
+     files:list(data.assistantFiles).map(entry=>text(entry?.file?.filename)).filter(Boolean),
+     skills:list(data.skills).map(skill=>({title:text(skill?.title),description:typeof skill?.description==='string'?skill.description.trim():''})).filter(skill=>skill.title),
+     tools:list(data.enabledTools).map(text).filter(Boolean)
+    };
+   }
+  }catch{}
+  if(enabled&&g===scope())window.dispatchEvent(new CustomEvent('jumbo-assistant-info-result',{detail:JSON.stringify({id,key,details})}));
+ });
  window.addEventListener('jumbo-api-probe',()=>window.dispatchEvent(new Event('jumbo-api-ready')));
  window.dispatchEvent(new Event('jumbo-api-ready'));
  document.addEventListener('DOMContentLoaded',()=>{if(enabled)restart();},{once:true});
