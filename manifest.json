@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Assistentenfilter",
-  "version": "2.1.4",
-  "description": "Assistentennamen und Filter für den Fobizz-Chatverlauf.",
+  "version": "2.2.0",
+  "description": "Assistenten in fobizz öffnen, Chats filtern und Assistentendetails direkt im Chat ansehen.",
   "permissions": [
     "storage"
   ],

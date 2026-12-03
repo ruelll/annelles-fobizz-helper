@@ -1,4 +1,4 @@
-Assistentenfilter 2.1.4
+Assistentenfilter 2.2.0
 
 Installation: ZIP entpacken, chrome://extensions öffnen, Entwicklermodus aktivieren und den Ordner Assistentenfilter über „Entpackte Erweiterung laden“ auswählen. Fobizz neu laden. Zum Aktualisieren einer bestehenden Installation die Dateien im bisherigen Ordner ersetzen und die Erweiterung neu laden.
 

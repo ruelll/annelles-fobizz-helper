@@ -1,0 +1,32 @@
+Assistentenfilter · Chrome Web Store · Deutsch
+
+Beschreibung
+
+Ordne deine fobizz-KI-Chats nach Assistent und finde frühere Gespräche leichter wieder. Assistentenfilter ergänzt den Chat- und Aktivitätsverlauf um Assistentenlabels und Aktualisierungszeiten. Du kannst die geladenen Chats nach Assistent filtern und verfügbare Assistenten direkt über die Seitenleiste öffnen.
+
+Öffne „Über [Assistentenname]“ im Chat, um Beschreibung, hinterlegte Wissensdateien, Fähigkeiten und aktivierte Werkzeuge zu sehen. Welche Details angezeigt werden können, hängt von den Berechtigungen deines fobizz-Kontos ab.
+
+Erfordert eine angemeldete fobizz-Sitzung. Unabhängige Erweiterung für fobizz.
+
+Einzelzweck
+
+Die Auswahl und Zuordnung von KI-Assistenten in der fobizz-Chatoberfläche vereinfachen.
+
+Berechtigungen und Datenschutz
+
+storage speichert den Schalter, den Verlaufsfilter und die Einstellung für gelöschte Inhalte lokal.
+
+Der Websitezugriff auf https://app.fobizz.com/* ist für die Seitenleiste, Chatansicht und den allgemeinen Aktivitätsverlauf erforderlich. Die Erweiterung liest die zugehörigen Informationen aus der fobizz-Oberfläche und der internen fobizz-API in der angemeldeten Sitzung. Die Daten werden lokal zur Anzeige verarbeitet. Die Erweiterung überträgt keine Daten an ihren Herausgeber und führt keinen externen Code aus.
+
+Die Datenschutzseite aus diesem Ordner öffentlich über HTTPS bereitstellen und ihre URL im Dashboard eintragen. Im Formular zur Datennutzung die lokale Verarbeitung von Website-Inhalten und Verlaufsdaten entsprechend den dort angezeigten Definitionen offenlegen. Die Angaben anhand der Datenschutzseite prüfen und die Limited-Use-Erklärung im Dashboard bestätigen.
+
+Testanleitung für die Prüfung
+
+1. Mit einem fobizz-Testkonto anmelden, das mindestens einen KI-Assistenten und einen bestehenden Assistentenchat enthält.
+2. KI-Chat öffnen. In der Seitenleiste „Assistenten öffnen“ und den Verlaufsfilter prüfen.
+3. Einen bestehenden Assistentenchat öffnen. „Über [Assistentenname]“ öffnen und die verfügbaren Details prüfen.
+4. Im Erweiterungspopup den Hauptschalter ausschalten und prüfen, dass die ergänzten Elemente verschwinden.
+
+Für den Eintrag
+
+Das 128×128-Symbol icon128.png aus dem Projekt verwenden. Mindestens einen 1280×800-Screenshot der fertig eingerichteten Erweiterung mit Beispieldaten aufnehmen, idealerweise mit geöffnetem Assistentenpanel und sichtbarem Verlaufsfilter. Die Testanleitung und etwaige Testzugangsdaten im dafür vorgesehenen Dashboard-Bereich hinterlegen. Für eine einzelne Person kann die Sichtbarkeit auf „Privat“ gesetzt werden.
